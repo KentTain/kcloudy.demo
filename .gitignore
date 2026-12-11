@@ -3,3 +3,4 @@ dist/
 .vitepress/cache/
 *.local
 .vite-temp/
+server/src/demo/__pycache__/

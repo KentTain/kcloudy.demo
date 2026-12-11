@@ -46,8 +46,7 @@ function handleMessageBoxTypes() {
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage
+      <AppPage
     description="MessageBox/Modal/Loading/SmartTooltip 与浮层原子的触发验证场；全部反馈走平台统一口径。"
     title="反馈与浮层">
     <DemoSection
@@ -144,5 +143,5 @@ function handleMessageBoxTypes() {
       </div>
     </DemoSection>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

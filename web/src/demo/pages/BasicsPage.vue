@@ -57,8 +57,7 @@ const progressValue = ref(66);
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage
+      <AppPage
     description="Button/Card/Badge/StatusBadge 与常用原子的形态陈列，选型对照 ui-badge 技能。"
     title="基础控件与徽标">
     <DemoSection
@@ -168,5 +167,5 @@ const progressValue = ref(66);
       </div>
     </DemoSection>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

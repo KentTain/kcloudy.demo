@@ -19,12 +19,13 @@ import SheetHeader from "@/components/ui/sheet/SheetHeader.vue";
 import SheetTitle from "@/components/ui/sheet/SheetTitle.vue";
 
 const detailEmployee = demoEmployees[0];
-const sheetOpen = ref<null | "sm" | "md" | "lg">(null);
+const sheetOpen = ref<null | "sm" | "md" | "lg" | "xl">(null);
 
 const SHEET_WIDTHS = [
   { size: "sm", label: "sm 档（轻表单/窄详情）", width: "data-[side=right]:sm:max-w-xl" },
   { size: "md", label: "md 档（审计/任务/常规详情，默认档）", width: "data-[side=right]:sm:max-w-2xl" },
   { size: "lg", label: "lg 档（宽表格/多列详情）", width: "data-[side=right]:sm:max-w-4xl" },
+  { size: "xl", label: "xl 档（超宽表格/复杂多列详情）", width: "data-[side=right]:sm:max-w-5xl" },
 ] as const;
 
 const descriptionItems = [
@@ -38,8 +39,7 @@ const descriptionItems = [
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage
+      <AppPage
     description="同一实体的两种承载对照：路由详情页（可深链）与 Sheet 侧滑（列表上下文快查）；Sheet 三档宽度陈列。"
     title="详情页与侧滑">
     <DemoSection
@@ -100,5 +100,5 @@ const descriptionItems = [
       </Sheet>
     </DemoSection>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

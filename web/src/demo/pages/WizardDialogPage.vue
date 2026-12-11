@@ -145,8 +145,7 @@ const onStepsSubmit = handleStepsSubmit(() => {
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage description="页签分组字段弹窗 + 垂直 Steps 分步弹窗；共享 useForm、失败定位最早错误页签/步骤。" title="页签与分步弹窗">
+      <AppPage description="页签分组字段弹窗 + 垂直 Steps 分步弹窗；共享 useForm、失败定位最早错误页签/步骤。" title="页签与分步弹窗">
     <DemoSection description="页签自由切换；提交校验完整 schema，失败自动切到最早含错误页签。" spec="ui-tabs-form-modal" title="页签弹窗">
       <Button data-testid="demo-open-tabs" @click="openTabsDialog">打开页签弹窗</Button>
     </DemoSection>
@@ -421,5 +420,5 @@ const onStepsSubmit = handleStepsSubmit(() => {
       </DialogContent>
     </Dialog>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

@@ -24,8 +24,7 @@ const pickerLibraryIds = ref<string[]>([]);
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage
+      <AppPage
     description="跨域选库/选文档组件族四件套，每组件独立 panel；v-model 纯 id 契约、名称回显组件内部处理、内建取数走真实接口。"
     title="文档选择器">
     <DemoSection
@@ -70,5 +69,5 @@ const pickerLibraryIds = ref<string[]>([]);
       </div>
     </DemoSection>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

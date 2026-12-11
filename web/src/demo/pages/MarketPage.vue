@@ -33,8 +33,7 @@ function install(card: DemoTemplateCard) {
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage description="受控分类导航 + 卡片网格联动；「全部」语义 + 横向溢出滚动按钮，市场类页面照此页写。" title="分类导航市场页">
+      <AppPage description="受控分类导航 + 卡片网格联动；「全部」语义 + 横向溢出滚动按钮，市场类页面照此页写。" title="分类导航市场页">
     <DemoSection description="切换分类受控选中并过滤网格；溢出时出现左右滚动按钮与渐变遮罩。" spec="ui-category-nav-bar" title="分类导航条与卡片网格">
       <div class="flex min-h-0 flex-1 flex-col gap-4">
         <MarketCategoryNav v-model="activeCategory" :categories="demoCategories" data-testid="demo-market-nav" />
@@ -62,5 +61,5 @@ function install(card: DemoTemplateCard) {
       </div>
     </DemoSection>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

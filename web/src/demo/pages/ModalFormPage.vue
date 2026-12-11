@@ -11,6 +11,7 @@ import { Button, PeopleSelectDialog } from "@/components";
 import { Card as UiCard, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import DemoAllFieldFormDialog from "@/demo/components/DemoAllFieldFormDialog.vue";
 import DemoLongFormDialog from "@/demo/components/DemoLongFormDialog.vue";
+import DemoFormFactorDialog from "@/demo/components/DemoFormFactorDialog.vue";
 import WidthContrast from "@/demo/components/WidthContrast.vue";
 import DemoSection from "@/demo/components/DemoSection.vue";
 import { Input, Select } from "@/components";
@@ -25,6 +26,8 @@ const peopleDialogOpen = ref(false);
 const peopleDialogIds = ref<string[]>([]);
 
 const lastPayload = ref<Record<string, unknown> | null>(null);
+const matrixOpen = ref(false);
+const matrixFactor = ref<"43-1" | "43-2" | "1610-3">("43-2");
 
 async function handleAllFieldSubmit(payload: Record<string, unknown>) {
   saving.value = true;
@@ -58,8 +61,7 @@ const contrastOptions = [
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage
+      <AppPage
     description="独立 FormDialog 契约、vee-validate+zod 全字段类型、长表单滚动布局、宽度对照；提交失败保留输入。"
     title="弹窗表单">
     <template #actions>
@@ -78,6 +80,17 @@ const contrastOptions = [
         <span v-if="lastPayload" class="text-muted-foreground text-xs">
           最近提交：{{ Object.keys(lastPayload).length }} 个字段
         </span>
+      </div>
+    </DemoSection>
+
+    <DemoSection
+      description="宽高比例两档（4:3 标准 ≤2xl+80vh / 16:10 宽扁 4xl+70vh）× 分栏三档（1/2/3 栏），按内容量选档。"
+      spec="ui-modal-form · 弹窗比例与分栏"
+      title="弹窗形态矩阵">
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="outline" data-testid="demo-open-43-1" @click="matrixFactor = '43-1'; matrixOpen = true">4:3 · 1 栏</Button>
+        <Button variant="outline" data-testid="demo-open-43-2" @click="matrixFactor = '43-2'; matrixOpen = true">4:3 · 2 栏</Button>
+        <Button variant="outline" data-testid="demo-open-1610-3" @click="matrixFactor = '1610-3'; matrixOpen = true">16:10 · 3 栏</Button>
       </div>
     </DemoSection>
 
@@ -115,7 +128,8 @@ const contrastOptions = [
 
     <DemoAllFieldFormDialog v-model:open="allFieldOpen" :saving="saving" @submit="handleAllFieldSubmit" />
     <DemoLongFormDialog v-model:open="longFormOpen" :saving="saving" @submit="handleLongSubmit" />
+    <DemoFormFactorDialog v-model:open="matrixOpen" :factor="matrixFactor" />
     <PeopleSelectDialog v-model:open="peopleDialogOpen" v-model="peopleDialogIds" multiple title="选择复核人" />
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

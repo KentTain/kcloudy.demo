@@ -102,23 +102,20 @@ const columns = computed<ColumnDef<DemoEmployee>[]>(() => [
   },
   {
     accessorKey: "ownerName",
-    header: "负责人",
-    size: 120,
+    header: "负责人 / 更新时间",
+    size: 180,
     cell: ({ row }) =>
-      h(PeopleDisplay, {
-        user: {
-          id: row.original.id,
-          username: row.original.ownerName,
-          nickname: row.original.ownerName,
-          status: "active",
-        },
-      }),
-  },
-  {
-    accessorKey: "updatedAt",
-    header: "更新时间",
-    size: 140,
-    cell: ({ row }) => h("span", { class: "text-muted-foreground text-xs" }, row.original.updatedAt),
+      h("div", { class: "flex flex-col gap-0.5 py-1" }, [
+        h(PeopleDisplay, {
+          user: {
+            id: row.original.id,
+            username: row.original.ownerName,
+            nickname: row.original.ownerName,
+            status: "active",
+          },
+        }),
+        h("span", { class: "text-muted-foreground text-xs" }, formatDateTime(row.original.updatedAt)),
+      ]),
   },
   {
     id: "actions",

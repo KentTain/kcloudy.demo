@@ -45,8 +45,7 @@ const markdownValue = ref("# MarkdownEditor 样例\n\n所见即所得编辑（Vd
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage
+      <AppPage
     description="统一文件能力：FileDropzone 两形态、两步上传第一步、FilePreview 分格式三态、代码与富文本编辑器。"
     title="上传预览与编辑器">
     <DemoSection description="拖放区与 compact 按钮两形态；accept 扩名+MIME 预检、大小上限、toast 错误提示。" title="上传区">
@@ -102,8 +101,8 @@ const markdownValue = ref("# MarkdownEditor 样例\n\n所见即所得编辑（Vd
       </div>
     </DemoSection>
 
-    <DemoSection description="CodeMirrorEditor（JSON 编辑+复制）与 MarkdownEditor（Vditor IR 所见即所得）。" title="编辑器区">
-      <div class="grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-2">
+    <DemoSection description="CodeMirrorEditor（JSON 编辑+复制）与 MarkdownEditor（Vditor IR 所见即所得）——宽内容组件独占整行，不参与分栏。" title="编辑器区">
+      <div class="flex flex-col gap-4">
         <Card>
           <CardHeader><CardTitle class="text-sm">CodeMirrorEditor</CardTitle></CardHeader>
           <CardContent>
@@ -122,5 +121,5 @@ const markdownValue = ref("# MarkdownEditor 样例\n\n所见即所得编辑（Vd
     <!-- 库内选文件弹窗（真实接口；无库时组件原生空态） -->
     <LibraryFilePickerDialog v-model="pickerOpen" accept=".txt,.md" />
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

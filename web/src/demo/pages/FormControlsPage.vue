@@ -91,8 +91,7 @@ const statusOptions = [
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage
+      <AppPage
     description="form 子域组件全集与宽度规范正反对照；正确示范即表单场景的标准写法。"
     title="表单控件与宽度对照">
     <DemoSection
@@ -281,5 +280,5 @@ const statusOptions = [
       </div>
     </DemoSection>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>

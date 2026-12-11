@@ -48,8 +48,7 @@ const changeText = computed(() => `${totals.value.delta >= 0 ? "+" : ""}${totals
 </script>
 
 <template>
-    <div class="h-full min-h-0 overflow-y-auto">
-  <AppPage description="AppPage + StatCard 指标行 + 图表区 + 周期筛选；无数据周期展示空态卡不隐藏模块。" title="仪表盘">
+      <AppPage description="AppPage + StatCard 指标行 + 图表区 + 周期筛选；无数据周期展示空态卡不隐藏模块。" title="仪表盘">
     <template #actions>
       <Select v-model="period" :options="demoPeriodOptions" trigger-class="w-32" data-testid="demo-period-select" />
     </template>
@@ -134,5 +133,5 @@ const changeText = computed(() => `${totals.value.delta >= 0 ? "+" : ""}${totals
       </UiCard>
     </div>
   </AppPage>
-  </div>
+  </DemoScroll>
 </template>
