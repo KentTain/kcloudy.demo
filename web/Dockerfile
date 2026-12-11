@@ -1,0 +1,45 @@
+# 组件示例独立站点镜像（Vue SPA，nginx 托管 + SPA 回退）
+# 构建上下文=主仓根（demo 以源码别名消费主仓组件库，需 web/vue/src/{components,
+# framework,lib} 可达；.dockerignore 已放行 web/vue/**）。用法：
+#   docker build -f web/vue/src/modules/demo/web/Dockerfile -t ai-frontend-demo:<tag> .
+#
+# 说明：
+#   - 构建拓扑与本地一致：/build/kcloudy.demo（子仓）与 /build/kcloudy.ai-platform
+#     （主仓组件源码）并排，vite.config 的主仓探测候选命中 /build
+#   - 运行时 nginx 托管静态产物：SPA 回退 try_files → index.html、/health、gzip
+#   - 运行时 nginx 托管静态产物：镜像不含任何运行时服务
+
+ARG NODE_VERSION=22
+FROM registry.cn-zhangjiakou.aliyuncs.com/kcloudy-mirror/node:${NODE_VERSION}-bookworm-slim AS builder
+
+WORKDIR /build/kcloudy.demo/web
+
+ENV COREPACK_NPM_REGISTRY=https://registry.npmmirror.com
+ENV CI=true
+
+RUN corepack enable && corepack prepare pnpm@11.7.0 --activate && \
+    pnpm config set registry https://registry.npmmirror.com
+
+# 依赖清单先行拷贝（利用层缓存）
+COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+# 子仓源码（精确拷贝，避免带入主仓 web 树）
+COPY web/index.html web/vite.config.ts ./
+COPY web/src ./src
+COPY web/nginx.conf /build/kcloudy.demo/web/nginx.conf
+
+# 主仓组件库源码（源码别名消费，不包化）
+COPY web/vue/src/components /build/kcloudy.ai-platform/web/vue/src/components
+COPY web/vue/src/framework /build/kcloudy.ai-platform/web/vue/src/framework
+COPY web/vue/src/lib /build/kcloudy.ai-platform/web/vue/src/lib
+
+RUN pnpm build
+
+# ---- 运行时：nginx 托管静态产物（SPA 回退）----
+FROM registry.cn-zhangjiakou.aliyuncs.com/kcloudy-mirror/nginx:alpine
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /build/kcloudy.demo/web/dist /usr/share/nginx/html
+
+EXPOSE 80
