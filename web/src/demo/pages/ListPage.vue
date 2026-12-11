@@ -77,7 +77,7 @@ const columns = computed<ColumnDef<DemoEmployee>[]>(() => [
     header: "名称",
     size: 220,
     cell: ({ row }) =>
-      h(RouterLink, { class: "flex flex-col text-left", to: `/demo/detail?employee=${row.original.id}` }, () => [
+      h(RouterLink, { class: "flex flex-col text-left", to: `/detail?employee=${row.original.id}` }, () => [
         h("span", { class: "font-medium hover:text-primary" }, row.original.name),
         h("span", { class: "text-muted-foreground text-xs font-mono" }, row.original.code),
       ]),

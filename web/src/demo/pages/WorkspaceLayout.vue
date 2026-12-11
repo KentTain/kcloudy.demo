@@ -109,7 +109,7 @@ const NO_MEMBER_PROJECTS = new Set(["demo-2"]);
 
 const route = useRoute();
 const router = useRouter();
-const goBackUrl = "/demo/basics";
+const goBackUrl = "/basics";
 const projectId = computed(() => String(route.params.projectId || "demo-1"));
 const currentProject = computed<Project | undefined>(() =>
   DEMO_PROJECTS.find((item) => item.id === projectId.value)
@@ -117,12 +117,12 @@ const currentProject = computed<Project | undefined>(() =>
 
 const menuItems = computed(() => {
   const items = [
-    { icon: BarChart3Icon, title: "概览", url: `/demo/workspace/${projectId.value}/dashboard`, permission: true },
-    { icon: FolderKanbanIcon, title: "任务", url: `/demo/workspace/${projectId.value}/tasks`, permission: true },
+    { icon: BarChart3Icon, title: "概览", url: `/workspace/${projectId.value}/dashboard`, permission: true },
+    { icon: FolderKanbanIcon, title: "任务", url: `/workspace/${projectId.value}/tasks`, permission: true },
     {
       icon: UsersIcon,
       title: "成员",
-      url: `/demo/workspace/${projectId.value}/members`,
+      url: `/workspace/${projectId.value}/members`,
       permission: !NO_MEMBER_PROJECTS.has(projectId.value),
     },
   ];
@@ -151,7 +151,7 @@ function handleSelectProject(targetProjectId: string) {
   if (targetProjectId === projectId.value) return;
   const subPage = currentSubPage();
   const fallback = !isSubPageAllowed(targetProjectId, subPage);
-  router.push(`/demo/workspace/${targetProjectId}/${fallback ? "dashboard" : subPage}`);
+  router.push(`/workspace/${targetProjectId}/${fallback ? "dashboard" : subPage}`);
 }
 
 /** URL 直达不可用子页（书签/手输）同样回退默认子视图 */
@@ -159,7 +159,7 @@ watch(
   projectId,
   (id) => {
     if (!isSubPageAllowed(id, currentSubPage())) {
-      router.replace(`/demo/workspace/${id}/dashboard`);
+      router.replace(`/workspace/${id}/dashboard`);
     }
   },
   { immediate: true }

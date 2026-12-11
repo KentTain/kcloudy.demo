@@ -4,13 +4,13 @@
 
 ## 仓库定位
 
-组件示例模块独立子仓，目录体例与主仓（kcloudy.ai-platform）一致：`server/` 后端 + `web/` 前端。通过 submodule 中性挂载于主仓 `server/python/src/modules/demo`，主仓经三个 symlink 将内容映射回原路径：
+组件示例模块独立子仓，目录体例与主仓（kcloudy.ai-platform）一致：`server/` 后端 + `web/` 前端。通过 submodule 挂载于主仓 `web/vue/src/modules/demo`（demo 重前端，挂载点物理路径须在 web 工作区内保裸包解析可达），主仓经三个 symlink 将内容映射回原路径：
 
-| 主仓路径 | 类型 | 指向（本仓内） |
+| 主仓路径 | 类型 | 指向（相对链接目录） |
 |----------|------|---------------|
-| `server/python/src/demo` | symlink | `modules/demo/server/src/demo` |
-| `web/vue/src/demo` | symlink | `../../../server/python/src/modules/demo/web/src/demo` |
-| `web/vue/tests/demo` | symlink | `../../../server/python/src/modules/demo/web/tests/demo` |
+| `server/python/src/demo` | symlink | `..\..\..\web\vue\src\modules\demo\server\src\demo` |
+| `web/vue/src/demo` | symlink | `modules\demo\web\src\demo` |
+| `web/vue/tests/demo` | symlink | `..\modules\demo\web\tests\demo` |
 
 ## 模块定位
 
