@@ -34,6 +34,15 @@ COPY web/vue/src/components /build/kcloudy.ai-platform/web/vue/src/components
 COPY web/vue/src/framework /build/kcloudy.ai-platform/web/vue/src/framework
 COPY web/vue/src/lib /build/kcloudy.ai-platform/web/vue/src/lib
 
+# 主仓 tsconfig（compiler-sfc 类型解析沿导入文件所在树上溯取 paths 映射 @/*，
+# 本地由主仓树自带 tsconfig 兜底，容器须显式携带）
+COPY web/vue/tsconfig*.json /build/kcloudy.ai-platform/web/vue/
+
+# 主仓组件树依赖安装（主仓组件的裸导入 date-fns/cva/reka-ui 等经本 node_modules
+# 上溯解析）——复刻本地拓扑：本地由主仓 web/vue/node_modules 兜底
+COPY web/vue/package.json web/vue/pnpm-lock.yaml web/vue/pnpm-workspace.yaml /build/kcloudy.ai-platform/web/vue/
+RUN cd /build/kcloudy.ai-platform/web/vue && pnpm install --frozen-lockfile
+
 RUN pnpm build
 
 # ---- 运行时：nginx 托管静态产物（SPA 回退）----
