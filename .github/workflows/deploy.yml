@@ -1,0 +1,108 @@
+# 组件示例站自动化部署：构建镜像 → 推 ACR →（GitHub 环境人工审批）→ SSH master 滚动
+#
+# 触发：web/** 或本 workflow 变更推 main；亦可 Actions 页手动 dispatch。
+# 审批：deploy job 挂 `production` 环境——须先在仓库 Settings → Environments →
+#   production 配置 Required reviewers，否则环境会被隐式创建且无审批卡点。
+#
+# 需在仓库 Secrets 配置（命名对齐 ai-platform 仓 release.yml，值可复用同套）：
+#   MAIN_REPO_TOKEN        读 kenttian/kcloudy.ai-platform 的 PAT（contents:read）
+#   ALIYUN_REGISTRY_USER   阿里云 ACR 用户名
+#   ALIYUN_REGISTRY_PASS   阿里云 ACR 密码
+#   SSH_USER               master 部署账号（release.yml 同款）
+#   SSH_PRIVATE_KEY        master 部署私钥（release.yml 同款，三节点通用那把）
+#
+# 版本 tag：vue-YYYYMMDD.run_number（对齐平台镜像命名规范）+ latest。
+# 主仓 gitlink bump 不在本流水线内——仍按双推纪律在发布批次手动执行，避免回环提交。
+
+name: demo 站点构建部署
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/**"]
+  workflow_dispatch:
+    inputs:
+      main_ref:
+        description: 主仓源码 ref（demo 组件源码取自该 ref）
+        default: main
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-deploy
+  cancel-in-progress: true
+
+env:
+  REGISTRY: registry.cn-zhangjiakou.aliyuncs.com
+  IMAGE: registry.cn-zhangjiakou.aliyuncs.com/kcloudy-project/ai-frontend-demo
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - name: 检出子仓
+        uses: actions/checkout@v4
+
+      - name: 检出主仓源码（组件源码别名消费）
+        uses: actions/checkout@v4
+        with:
+          repository: kenttian/kcloudy.ai-platform
+          ref: ${{ inputs.main_ref || 'main' }}
+          token: ${{ secrets.MAIN_REPO_TOKEN }}
+          path: main-repo
+
+      - name: 物化子仓到主仓挂载点（构建上下文=主仓根）
+        run: |
+          mkdir -p main-repo/web/vue/src/modules/demo
+          rsync -a --exclude .git ./ main-repo/web/vue/src/modules/demo/
+
+      - name: 生成版本 tag
+        id: ver
+        run: echo "tag=vue-$(TZ=Asia/Shanghai date +%Y%m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: 登录 ACR
+        run: echo "${{ secrets.ALIYUN_REGISTRY_PASS }}" | docker login "$REGISTRY" -u "${{ secrets.ALIYUN_REGISTRY_USER }}" --password-stdin
+
+      - name: 构建并推送镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: main-repo
+          file: main-repo/web/vue/src/modules/demo/web/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.ver.outputs.tag }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build-push
+    runs-on: ubuntu-latest
+    # 人工审核卡点：production 环境的 Required reviewers 审批通过后本 job 才执行
+    environment: production
+    steps:
+      - name: 准备 SSH 私钥
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          install -m 600 /dev/null ~/deploy_key
+          echo "${SSH_PRIVATE_KEY}" > ~/deploy_key
+
+      - name: master 拉取编排 bump 版本并滚动
+        env:
+          TAG: ${{ needs.build-push.outputs.tag }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -i ~/deploy_key -o StrictHostKeyChecking=accept-new "${SSH_USER}@121.89.220.143" \
+            "cd /mnt/docker-images/kcloudy.publish && git pull --ff-only && \
+             cd deploy && \
+             sed -i -e '/^VERSION_DEMO=/d' .env.demo && \
+             echo 'VERSION_DEMO=${TAG}' >> .env.demo && \
+             docker compose --env-file .env.demo -f docker-compose.demo.yml up -d"
+
+      - name: 健康检查
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://demo.kcloudy.com/health
