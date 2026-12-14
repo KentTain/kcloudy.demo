@@ -257,8 +257,8 @@ const statusOptions = [
         </div>
         <div class="flex flex-col gap-1.5">
           <Label>Command（命令面板形态）</Label>
-          <Command class="w-64 rounded-md border" :auto-focus="false">
-            <CommandInput placeholder="搜索命令…" />
+          <Command class="w-64 rounded-md border">
+            <CommandInput :auto-focus="false" placeholder="搜索命令…" />
             <CommandList>
               <CommandEmpty>无匹配结果</CommandEmpty>
               <CommandGroup heading="操作">
