@@ -4,7 +4,7 @@
  * + 顶栏（站点标题 + 当前页名 + 仓库链接）+ 内容区 RouterView。
  */
 import { Banknote, ExternalLink, FolderOpen, LayoutGrid, ListOrdered, Menu, SlidersHorizontal } from "@lucide/vue";
-import { computed } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { RouterLink, RouterView, useRoute } from "vue-router";
 
 type MenuLeaf = { title: string; url: string };
@@ -61,6 +61,16 @@ const GROUPS: MenuGroup[] = [
 
 const route = useRoute();
 const currentTitle = computed(() => (route.meta?.title as string) ?? "组件示例");
+
+// 内容区滚动容器：路由切换重置滚动位置（覆盖浏览器对滚动容器的位置恢复）
+const scrollEl = ref<HTMLElement | null>(null);
+watch(
+  () => route.fullPath,
+  async () => {
+    await nextTick();
+    if (scrollEl.value) scrollEl.value.scrollTop = 0;
+  }
+);
 </script>
 
 <template>
@@ -110,7 +120,10 @@ const currentTitle = computed(() => (route.meta?.title as string) ?? "组件示�
         <span class="text-muted-foreground ml-auto text-xs">组件示例 · 独立样板间</span>
       </header>
       <main class="min-h-0 flex-1 overflow-hidden">
-        <RouterView />
+        <!-- 滚动责任上收布局：页面内不再各自包滚动容器 -->
+        <div ref="scrollEl" :key="route.fullPath" class="h-full min-h-0 overflow-y-auto">
+          <RouterView />
+        </div>
       </main>
     </div>
   </div>
