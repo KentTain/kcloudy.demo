@@ -50,5 +50,8 @@ FROM registry.cn-zhangjiakou.aliyuncs.com/kcloudy-mirror/nginx:alpine
 
 COPY web/vue/src/modules/demo/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /build/kcloudy.demo/web/dist /usr/share/nginx/html
+# vditor 运行时懒加载资源（i18n/lute 等）按站点根 /vditor/dist 伺服——
+# 对齐主仓形态（主仓构建期 cp node_modules/vditor/dist → public/vditor/dist）
+COPY --from=builder /build/kcloudy.ai-platform/web/vue/node_modules/vditor/dist /usr/share/nginx/html/vditor/dist
 
 EXPOSE 80
