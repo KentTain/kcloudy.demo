@@ -61,5 +61,4 @@ function install(card: DemoTemplateCard) {
       </div>
     </DemoSection>
   </AppPage>
-  </DemoScroll>
 </template>

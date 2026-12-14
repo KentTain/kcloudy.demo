@@ -280,5 +280,4 @@ const statusOptions = [
       </div>
     </DemoSection>
   </AppPage>
-  </DemoScroll>
 </template>

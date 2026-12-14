@@ -167,5 +167,4 @@ const progressValue = ref(66);
       </div>
     </DemoSection>
   </AppPage>
-  </DemoScroll>
 </template>

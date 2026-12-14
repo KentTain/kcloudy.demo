@@ -100,5 +100,4 @@ const descriptionItems = [
       </Sheet>
     </DemoSection>
   </AppPage>
-  </DemoScroll>
 </template>

@@ -20,14 +20,14 @@ ENV CI=true
 RUN corepack enable && corepack prepare pnpm@11.7.0 --activate && \
     pnpm config set registry https://registry.npmmirror.com
 
-# 依赖清单先行拷贝（利用层缓存）
-COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
+# 依赖清单先行拷贝（利用层缓存；子仓挂载点路径相对主仓根上下文）
+COPY web/vue/src/modules/demo/web/package.json web/vue/src/modules/demo/web/pnpm-lock.yaml web/vue/src/modules/demo/web/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # 子仓源码（精确拷贝，避免带入主仓 web 树）
-COPY web/index.html web/vite.config.ts ./
-COPY web/src ./src
-COPY web/nginx.conf /build/kcloudy.demo/web/nginx.conf
+COPY web/vue/src/modules/demo/web/index.html web/vue/src/modules/demo/web/vite.config.ts ./
+COPY web/vue/src/modules/demo/web/src ./src
+COPY web/vue/src/modules/demo/web/nginx.conf /build/kcloudy.demo/web/nginx.conf
 
 # 主仓组件库源码（源码别名消费，不包化）
 COPY web/vue/src/components /build/kcloudy.ai-platform/web/vue/src/components
@@ -39,7 +39,7 @@ RUN pnpm build
 # ---- 运行时：nginx 托管静态产物（SPA 回退）----
 FROM registry.cn-zhangjiakou.aliyuncs.com/kcloudy-mirror/nginx:alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY web/vue/src/modules/demo/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /build/kcloudy.demo/web/dist /usr/share/nginx/html
 
 EXPOSE 80

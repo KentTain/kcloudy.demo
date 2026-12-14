@@ -420,5 +420,4 @@ const onStepsSubmit = handleStepsSubmit(() => {
       </DialogContent>
     </Dialog>
   </AppPage>
-  </DemoScroll>
 </template>

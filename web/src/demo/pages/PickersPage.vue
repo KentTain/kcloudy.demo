@@ -69,5 +69,4 @@ const pickerLibraryIds = ref<string[]>([]);
       </div>
     </DemoSection>
   </AppPage>
-  </DemoScroll>
 </template>

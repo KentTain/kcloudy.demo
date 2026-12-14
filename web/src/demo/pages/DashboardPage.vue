@@ -133,5 +133,4 @@ const changeText = computed(() => `${totals.value.delta >= 0 ? "+" : ""}${totals
       </UiCard>
     </div>
   </AppPage>
-  </DemoScroll>
 </template>

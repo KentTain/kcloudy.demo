@@ -121,5 +121,4 @@ const markdownValue = ref("# MarkdownEditor 样例\n\n所见即所得编辑（Vd
     <!-- 库内选文件弹窗（真实接口；无库时组件原生空态） -->
     <LibraryFilePickerDialog v-model="pickerOpen" accept=".txt,.md" />
   </AppPage>
-  </DemoScroll>
 </template>

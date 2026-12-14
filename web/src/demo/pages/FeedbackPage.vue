@@ -143,5 +143,4 @@ function handleMessageBoxTypes() {
       </div>
     </DemoSection>
   </AppPage>
-  </DemoScroll>
 </template>

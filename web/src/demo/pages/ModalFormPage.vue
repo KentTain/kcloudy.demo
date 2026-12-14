@@ -131,5 +131,4 @@ const contrastOptions = [
     <DemoFormFactorDialog v-model:open="matrixOpen" :factor="matrixFactor" />
     <PeopleSelectDialog v-model:open="peopleDialogOpen" v-model="peopleDialogIds" multiple title="选择复核人" />
   </AppPage>
-  </DemoScroll>
 </template>
