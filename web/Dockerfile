@@ -27,7 +27,6 @@ RUN pnpm install --frozen-lockfile
 # 子仓源码（精确拷贝，避免带入主仓 web 树）
 COPY web/vue/src/modules/demo/web/index.html web/vue/src/modules/demo/web/vite.config.ts ./
 COPY web/vue/src/modules/demo/web/src ./src
-COPY web/vue/src/modules/demo/web/nginx.conf /build/kcloudy.demo/web/nginx.conf
 
 # 主仓组件库源码（源码别名消费，不包化）
 COPY web/vue/src/components /build/kcloudy.ai-platform/web/vue/src/components

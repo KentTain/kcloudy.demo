@@ -3,17 +3,16 @@
  * demo 独立站点自有布局：侧边栏固定菜单（五分组，前端写死不消费后端菜单）
  * + 顶栏（站点标题 + 当前页名 + 仓库链接）+ 内容区 RouterView。
  */
-import { Banknote, ExternalLink, FolderOpen, LayoutGrid, ListOrdered, Menu, SlidersHorizontal } from "@lucide/vue";
+import { ExternalLink, LayoutGrid, Menu } from "@lucide/vue";
 import { computed, nextTick, ref, watch } from "vue";
 import { RouterLink, RouterView, useRoute } from "vue-router";
 
 type MenuLeaf = { title: string; url: string };
-type MenuGroup = { title: string; icon: unknown; leaves: MenuLeaf[] };
+type MenuGroup = { title: string; leaves: MenuLeaf[] };
 
 const GROUPS: MenuGroup[] = [
   {
     title: "组件总览",
-    icon: LayoutGrid,
     leaves: [
       { title: "基础控件与徽标", url: "/basics" },
       { title: "表单控件与宽度对照", url: "/form-controls" },
@@ -22,7 +21,6 @@ const GROUPS: MenuGroup[] = [
   },
   {
     title: "列表与表格",
-    icon: ListOrdered,
     leaves: [
       { title: "查询列表页", url: "/list" },
       { title: "左树右表", url: "/tree-table" },
@@ -31,7 +29,6 @@ const GROUPS: MenuGroup[] = [
   },
   {
     title: "详情与工作台",
-    icon: FolderOpen,
     leaves: [
       { title: "详情页与侧滑", url: "/detail" },
       { title: "资源工作台", url: "/workspace" },
@@ -40,7 +37,6 @@ const GROUPS: MenuGroup[] = [
   },
   {
     title: "表单范式",
-    icon: SlidersHorizontal,
     leaves: [
       { title: "弹窗表单", url: "/modal-form" },
       { title: "页签与分步弹窗", url: "/wizard-dialog" },
@@ -50,7 +46,6 @@ const GROUPS: MenuGroup[] = [
   },
   {
     title: "专项能力",
-    icon: Banknote,
     leaves: [
       { title: "文档选择器", url: "/pickers" },
       { title: "上传预览与编辑器", url: "/upload-preview" },
