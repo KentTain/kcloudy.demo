@@ -17,6 +17,7 @@ import ListDetailPage from "@/demo/pages/ListDetailPage.vue";
 import ListPage from "@/demo/pages/ListPage.vue";
 import MarketPage from "@/demo/pages/MarketPage.vue";
 import ModalFormPage from "@/demo/pages/ModalFormPage.vue";
+import NotFoundPage from "@/framework/pages/NotFoundPage.vue";
 import PickersPage from "@/demo/pages/PickersPage.vue";
 import SettingsPage from "@/demo/pages/SettingsPage.vue";
 import TreeTablePage from "@/demo/pages/TreeTablePage.vue";
@@ -49,6 +50,7 @@ describe("demo pages compile smoke", () => {
     ["workspace dashboard", dashboardView],
     ["workspace tasks", tasksView],
     ["workspace members", membersView],
+    ["NotFoundPage", NotFoundPage],
     ["DemoSection", DemoSection],
     ["WidthContrast", WidthContrast],
   ])("%s 编译导入成功", (_name, component) => {

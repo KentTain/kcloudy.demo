@@ -44,6 +44,7 @@ export default defineConfig({
         find: "@/framework/layouts/components",
         replacement: resolve(MAIN_SRC, "framework/layouts/components"),
       },
+      { find: "@/framework/pages", replacement: resolve(MAIN_SRC, "framework/pages") },
       { find: "@/lib/utils", replacement: resolve(MAIN_SRC, "lib/utils") },
       {
         // 主平台数据面 API stub：独立站点无后端会话，组件内建取数/上传走空态/失败分支

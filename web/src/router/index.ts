@@ -89,6 +89,13 @@ export const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  {
+    // 未知路径兜底：复用主仓 404 页（纯展示组件，返回首页落 /basics）
+    path: "/:pathMatch(.*)*",
+    name: "DemoNotFound",
+    component: () => import("@/framework/pages/NotFoundPage.vue"),
+    meta: { title: "页面不存在" },
+  },
 ];
 
 export const router = createRouter({
