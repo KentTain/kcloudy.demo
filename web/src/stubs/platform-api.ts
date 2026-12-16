@@ -130,3 +130,53 @@ export interface ParameterSuggestions {
 export async function listLibraryFolderTree(_libraryId: string): Promise<unknown[]> {
   return [];
 }
+
+// ── 类型镜像：主仓组件经 alias 以 import type 消费的类型（import type 构建期
+//    擦除、子仓无类型检查，缺成员运行时零报错属零防线缺口——按真源形状镜像）──
+
+/** 镜像 @/framework/api/model CompletionParams（模型选择器组件类型消费） */
+export type CompletionParams = Record<string, boolean | number | object | string>;
+
+/** 镜像 @/ai/api/toolMarket（tool-market 组件链类型消费） */
+export type ToolType = "skill" | "mcp";
+
+export interface ToolMarketItem {
+  tool_id: string;
+  name: string;
+  display_name?: string | null;
+  description?: string | null;
+  author_name?: string | null;
+  version?: string | null;
+  tool_type: ToolType;
+  tags: string[];
+  category_id?: string | null;
+  category_name?: string | null;
+  icon_url?: string | null;
+  package_size?: number | null;
+  file_count?: number | null;
+  source_type?: string | null;
+  is_recommended: boolean;
+  is_added: boolean;
+  refers: number;
+  updated_at?: string | null;
+}
+
+export interface ToolMarketFile {
+  path: string;
+  size: number;
+  sha256: string;
+  previewable: boolean;
+}
+
+/** 镜像 @/tenant/api/tool ToolCategory（分类导航组件类型消费） */
+export interface ToolCategory {
+  id: string;
+  category_type: string;
+  name: string;
+  description?: string | null;
+  icon?: string | null;
+  enabled: boolean;
+  sort_order: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
