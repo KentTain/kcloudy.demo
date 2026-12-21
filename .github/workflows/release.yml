@@ -1,0 +1,150 @@
+# 组件示例站发布流水线（GitHub Actions 托管 runner；主仓 deploy-demo.yml 的子仓自闭环同构版）
+#
+# 范围：ai-frontend-demo 镜像构建推送 + master 滚动（demo.kcloudy.com 纯前端静态站）。
+# 构建上下文=主仓根（demo 以源码别名消费主仓组件库 web/vue/src/{components,framework,lib}，
+# 见 web/Dockerfile 头注释）；子仓内容 tar 装配挂载点，被测代码由子仓 HEAD 锁定。
+# 镜像命名规范见主仓 docker/AGENTS.md「镜像命名规范」节：tag=vue-YYYYMMDD.运行号 + latest。
+#
+# 触发前提：GitHub 侧 main push。
+#
+# 前置配置（一次性）：
+# 1. Settings → Environments → production + Required reviewers（deploy-master 闸门）
+# 2. Secrets：GITEE_TOKEN / ALIYUN_REGISTRY_USER / ALIYUN_REGISTRY_PASS /
+#    SSH_PRIVATE_KEY / SSH_USER
+# 3. known_hosts：首跑经 StrictHostKeyChecking=accept-new TOFU 自动落册。
+#
+# 产物：ai-frontend-demo 双 tag（vue-YYYYMMDD.运行号 + latest）；GitHub Release（中文说明）
+# 回滚：master deploy/.env.demo 的 VERSION_DEMO 改回旧 tag 后 up -d
+
+name: 发布 demo 示例站镜像
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-release
+  cancel-in-progress: true
+
+env:
+  REGISTRY: registry.cn-zhangjiakou.aliyuncs.com
+  IMAGE: registry.cn-zhangjiakou.aliyuncs.com/kcloudy-project/ai-frontend-demo
+  MAIN_REPO_DIR: main-repo
+  MOUNT_DIR: main-repo/web/vue/src/modules/demo
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - name: 配置 Gitee token（主仓 clone 经 https）
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: git config --global url."https://oauth2:${GITEE_TOKEN}@gitee.com/".insteadOf "git@gitee.com:"
+
+      - name: 拉主仓（Gitee @main，构建上下文=主仓根）
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          git clone --depth 1 --branch main "https://oauth2:${GITEE_TOKEN}@gitee.com/kenttian/kcloudy.ai-platform.git" "${MAIN_REPO_DIR}"
+          git -C "${MAIN_REPO_DIR}" remote set-url origin https://gitee.com/kenttian/kcloudy.ai-platform.git
+
+      - name: 子仓内容装配至主仓挂载点（子仓 HEAD 锁版本）
+        run: |
+          rm -rf "${MOUNT_DIR}"
+          mkdir -p "${MOUNT_DIR}"
+          # exclude=main-repo 必须保留：MOUNT_DIR 位于 workspace/main-repo 之内，
+          # 左侧 tar 若遍历到它会把右侧刚写出的内容再归档一层，自嵌套直至磁盘填满
+          tar -C "$GITHUB_WORKSPACE" --exclude=.git --exclude=main-repo --exclude=.github \
+            -cf - . | tar -C "${MOUNT_DIR}" -xf -
+
+      - name: 登录阿里云镜像仓库
+        env:
+          ALIYUN_REGISTRY_USER: ${{ secrets.ALIYUN_REGISTRY_USER }}
+          ALIYUN_REGISTRY_PASS: ${{ secrets.ALIYUN_REGISTRY_PASS }}
+        run: echo "${ALIYUN_REGISTRY_PASS}" | docker login "$REGISTRY" -u "$ALIYUN_REGISTRY_USER" --password-stdin
+
+      - name: 构建并推送
+        id: ver
+        run: |
+          TAG="vue-$(TZ=Asia/Shanghai date +%Y%m%d).${GITHUB_RUN_NUMBER}"
+          RELEASE_TAG="v$(TZ=Asia/Shanghai date +%Y%m%d).${GITHUB_RUN_NUMBER}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          export DOCKER_BUILDKIT=1
+          docker build \
+            --file "${MAIN_REPO_DIR}/web/vue/src/modules/demo/web/Dockerfile" \
+            -t "${IMAGE}:${TAG}" -t "${IMAGE}:latest" \
+            "${MAIN_REPO_DIR}"
+          docker push "${IMAGE}:${TAG}"
+          docker push "${IMAGE}:latest"
+
+  deploy-master:
+    needs: build-push
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: 准备 SSH 私钥
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          install -m 600 /dev/null ~/deploy_key
+          echo "${SSH_PRIVATE_KEY}" > ~/deploy_key
+
+      - name: master 滚动（publish 编排同步 + .env.demo VERSION_DEMO bump + up -d）
+        env:
+          TAG: ${{ needs.build-push.outputs.tag }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -i ~/deploy_key -o StrictHostKeyChecking=accept-new "${SSH_USER}@121.89.220.143" \
+            "cd /mnt/docker-images/kcloudy.publish \
+             && git pull --ff-only \
+             && cd deploy \
+             && sed -i -e '/^VERSION_DEMO=/d' .env.demo \
+             && echo 'VERSION_DEMO=${TAG}' >> .env.demo \
+             && docker compose --env-file .env.demo -f docker-compose.demo.yml up -d"
+
+      - name: 健康检查（demo.kcloudy.com /health）
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://demo.kcloudy.com/health
+          rm -f ~/deploy_key
+
+  create-release:
+    needs: [build-push, deploy-master]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 创建 GitHub Release（tag 保持 vYYYYMMDD.<run_number> 格式，中文说明）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_TAG: ${{ needs.build-push.outputs.tag }}
+          RELEASE_TAG: ${{ needs.build-push.outputs.release_tag }}
+        run: |
+          TAG="${RELEASE_TAG}"
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release ${TAG} 已存在（上次运行已创建），跳过"
+            exit 0
+          fi
+          PREV=$(gh release list --repo "${GITHUB_REPOSITORY}" --limit 1 --json tagName --jq '.[0].tagName' || true)
+          {
+            echo "## 本版本镜像"
+            echo "- \`registry.cn-zhangjiakou.aliyuncs.com/kcloudy-project/ai-frontend-demo:${IMAGE_TAG}\`"
+            echo ""
+            echo "## 提交清单"
+            if [ -n "${PREV}" ]; then
+              gh api "repos/${GITHUB_REPOSITORY}/compare/${PREV}...${GITHUB_SHA}" \
+                --jq '.commits[] | "- " + (.sha[0:8] + " " + (.commit.message | split("\n")[0]))' || true
+              echo ""
+              echo "**完整对比**: [${PREV}...${TAG}](https://github.com/KentTain/kcloudy.demo/compare/${PREV}...${TAG})"
+            fi
+          } > body.md
+          gh release create "${TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "${TAG}" \
+            --notes-file body.md
