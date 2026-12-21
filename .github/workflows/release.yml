@@ -40,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.ver.outputs.tag }}
+      release_tag: ${{ steps.ver.outputs.release_tag }}
     steps:
       - name: 检出本仓（装配 tar 的源=本仓工作树，漏检出则挂载点装配为空）
         uses: actions/checkout@v4
