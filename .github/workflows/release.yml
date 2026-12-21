@@ -41,6 +41,9 @@ jobs:
     outputs:
       tag: ${{ steps.ver.outputs.tag }}
     steps:
+      - name: 检出本仓（装配 tar 的源=本仓工作树，漏检出则挂载点装配为空）
+        uses: actions/checkout@v4
+
       - name: 配置 Gitee token（主仓 clone 经 https）
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
