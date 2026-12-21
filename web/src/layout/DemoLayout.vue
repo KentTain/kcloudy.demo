@@ -97,9 +97,18 @@ watch(
       </nav>
       <div class="border-t px-4 py-3 text-xs">
         <a
+          href="https://platform.kcloudy.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+        >
+          <ExternalLink class="size-3.5" />
+          AI 平台
+        </a>
+        <a
           href="https://gitee.com/kenttian/kcloudy.demo"
           target="_blank"
-          class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mt-1"
         >
           <ExternalLink class="size-3.5" />
           kcloudy.demo
