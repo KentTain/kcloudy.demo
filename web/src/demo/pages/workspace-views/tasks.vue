@@ -4,7 +4,7 @@
  *
  * 形态：高度链表格（min-h-0 flex 内部滚动）。改结构请同步 .claude/skills/ui-resource-detail-layout/。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h } from "vue";
 import { useRoute } from "vue-router";
 

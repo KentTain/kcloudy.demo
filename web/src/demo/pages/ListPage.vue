@@ -5,7 +5,7 @@
  * 页面范例：「查询列表页」主范例（ui-list-page、ui-data-table）。
  * 改结构请同步 .claude/skills/ui-list-page/、ui-data-table/ 与 docs/features/demo/。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { PlusIcon } from "@lucide/vue";
 import { computed, h, ref } from "vue";
 import { RouterLink } from "vue-router";

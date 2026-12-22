@@ -4,7 +4,7 @@
  *
  * 形态：高度链表格（min-h-0 flex 内部滚动）；受限项目经布局守卫回退概览，本视图不渲染。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { h } from "vue";
 
 import { DataTable, PeopleDisplay, StatusBadge, useDataTable } from "@/components";

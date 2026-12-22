@@ -5,7 +5,7 @@
  * 页面范例：「左树右表」主范例（ui-left-tree-right-table-layout）。
  * 改结构请同步 .claude/skills/ui-left-tree-right-table-layout/ 与 docs/features/demo/。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, ref } from "vue";
 
 import { DataTable, StatusBadge, Tree, useDataTable } from "@/components";
