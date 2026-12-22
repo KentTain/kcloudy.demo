@@ -23,6 +23,7 @@ const GROUPS: MenuGroup[] = [
     title: "列表与表格",
     leaves: [
       { title: "查询列表页", url: "/list" },
+      { title: "表格增量能力", url: "/table-features" },
       { title: "左树右表", url: "/tree-table" },
       { title: "左列表右表", url: "/list-detail" },
     ],

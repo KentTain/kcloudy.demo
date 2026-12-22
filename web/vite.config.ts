@@ -17,6 +17,8 @@ function resolveMainRepo(): string {
   for (const candidate of [
     resolve(process.cwd(), "../../kcloudy.ai-platform"),
     resolve(process.cwd(), "../../../kcloudy.ai-platform"),
+    // 主仓树内 submodule 挂载场景（web/vue/src/modules/demo/web）：主仓根在挂载点上方 6 级
+    resolve(process.cwd(), "../../../../../.."),
     "/build/kcloudy.ai-platform",
   ]) {
     if (existsSync(resolve(candidate, "web/vue/src/components"))) return candidate;

@@ -34,6 +34,12 @@ export const routes: RouteRecordRaw[] = [
       ),
       page("DemoFeedback", "feedback", "反馈与浮层", () => import("../demo/pages/FeedbackPage.vue")),
       page("DemoList", "list", "查询列表页", () => import("../demo/pages/ListPage.vue")),
+      page(
+        "DemoTableFeatures",
+        "table-features",
+        "表格增量能力",
+        () => import("../demo/pages/TableFeaturesPage.vue")
+      ),
       page("DemoTreeTable", "tree-table", "左树右表", () => import("../demo/pages/TreeTablePage.vue")),
       page("DemoListDetail", "list-detail", "左列表右表", () => import("../demo/pages/ListDetailPage.vue")),
       page("DemoDetail", "detail", "详情页与侧滑", () => import("../demo/pages/DetailPage.vue")),
