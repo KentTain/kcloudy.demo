@@ -145,6 +145,7 @@ const columns = computed<ColumnDef<DemoEmployee>[]>(() => [
 
 const dataTable = useDataTable<DemoEmployee>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: (query) =>
     mockPaginated(filteredRows(), { page: query.page, page_size: query.page_size }),
 });
